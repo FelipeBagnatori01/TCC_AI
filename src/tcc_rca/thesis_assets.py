@@ -355,9 +355,11 @@ def table_models(s: Source) -> TableAsset:
 COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))  # decimal comma on the axes
 
 
-def _style(ax: Any) -> None:
+def _style(ax: Any, categorical_y: bool = False) -> None:
+    """categorical_y: the y ticks are names (dot plots); a number formatter would replace them."""
     ax.xaxis.set_major_formatter(COMMA)
-    ax.yaxis.set_major_formatter(COMMA)
+    if not categorical_y:
+        ax.yaxis.set_major_formatter(COMMA)
     ax.grid(True, color=GRID, linewidth=0.6)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
@@ -382,7 +384,7 @@ def figure_localization(s: Source) -> Figure:
         ax.set_xlim(0, 1)
         ax.set_title(sys_, fontsize=10)
         ax.set_xlabel("HR@1 (IC 95%)", fontsize=8)
-        _style(ax)
+        _style(ax, categorical_y=True)
     fig.tight_layout()
     return fig
 
@@ -398,7 +400,7 @@ def figure_agent(s: Source) -> Figure:
         ax.set_xlim(0, 1)
         ax.set_title(sys_, fontsize=10)
         ax.set_xlabel("nota oficial parcial (IC 95%)", fontsize=8)
-        _style(ax)
+        _style(ax, categorical_y=True)
     fig.tight_layout()
     return fig
 

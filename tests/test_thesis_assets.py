@@ -37,3 +37,18 @@ def test_build_traces_every_item_to_versioned_tables(repo_root: Path, tmp_path: 
     assert len(captions) == summary["tables"]
     assert all(f" {chr(0x2013)} " in c for c in captions)  # caption: number, dash, title
     assert sum(p.text.startswith("Fonte:") for p in doc.paragraphs) == summary["tables"]
+
+
+def test_dot_plots_keep_the_category_names_on_the_y_axis(repo_root: Path) -> None:
+    """Regression: the decimal-comma formatter used to replace the names with 0, 1, 2..."""
+    import matplotlib.pyplot as plt
+
+    from tcc_rca.thesis_assets import CHAINS, LOCALIZERS, Source, figure_agent, figure_localization
+
+    s = Source(repo_root / "reports/tables")
+    for fig, names in ((figure_localization(s), [x[0] for x in LOCALIZERS]),
+                       (figure_agent(s), [c[1] for c in CHAINS])):  # fmt: skip
+        fig.canvas.draw()
+        for ax in fig.axes:
+            assert [t.get_text() for t in ax.get_yticklabels()] == names
+        plt.close(fig)

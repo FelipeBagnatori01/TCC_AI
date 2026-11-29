@@ -1,7 +1,7 @@
 [project]
 name = "tcc-rca"
 version = "0.1.0"
-description = "Detecção precoce e explicação automática de causas raiz de falhas em telecomunicações (LSTM + SHAP/LIME + agente de LLM) no benchmark OpenRCA."
+description = "Detecção precoce e diagnóstico automático de causas raiz em sistemas distribuídos (LSTM + SHAP/LIME + agente de LLM) no benchmark OpenRCA."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]

@@ -1,4 +1,4 @@
-# Detecção precoce e explicação automática de causas raiz de falhas em sistemas de telecomunicações a partir de dados multimodais de observabilidade
+# Detecção precoce e diagnóstico automático de causas raiz em sistemas distribuídos a partir de dados multimodais de observabilidade
 
 Trabalho de conclusão de curso (UNIFESP). O sistema tem três partes:
 

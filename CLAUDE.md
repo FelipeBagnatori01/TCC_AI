@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Undergraduate thesis (UNIFESP), title "Detecção precoce e explicação automática de causas raiz de falhas em sistemas de telecomunicações a partir de dados multimodais de observabilidade" (changed from "Predição..." on 2026-11-23: no precursor signal, ADR 0007, so the task is early detection, never call it prediction): LSTM early failure detection on telecom observability KPIs, SHAP/LIME explainability, and an LLM agent that explains the root cause (timestamp, component, reason) — evaluated on the public OpenRCA benchmark (Telecom subset is the main scenario).
+Undergraduate thesis (UNIFESP), title "Detecção precoce e diagnóstico automático de causas raiz em sistemas distribuídos a partir de dados multimodais de observabilidade" (changed from "Predição..." on 2026-11-23: no precursor signal, ADR 0007, so the task is early detection, never call it prediction; "sistemas de telecomunicações" became "sistemas distribuídos" on 2026-11-29 because Bank is the second system): LSTM early failure detection on telecom observability KPIs, SHAP/LIME explainability, and an LLM agent that explains the root cause (timestamp, component, reason) — evaluated on the public OpenRCA benchmark (Telecom subset is the main scenario).
 
 The full spec lives **outside** this repo: `../instrucoes_implementacao_tcc.md` (Portuguese; stages E0–E9, research questions, invariant rules R1–R11). Read it before starting a stage. Progress notes: `../acompanhamento_etapas_tcc_1.md`.
 
@@ -39,6 +39,7 @@ uv run tcc-rca tasks                          # E3: windows/labels -> data/proce
 uv run tcc-rca baselines --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/baselines.yaml   # E4 (also baselines_sem_isencao.yaml)
 uv run tcc-rca lstm --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/lstm.yaml   # E5: search + 5 seeds (~10/24 min); control: lstm_sem_isencao.yaml (reuses the selection)
 uv run tcc-rca compare-e5 --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/lstm.yaml   # paired LSTM-vs-E4 differences
+uv run tcc-rca local-sensitivity --config configs/base.yaml [configs/system/bank.yaml]   # ADR 0025 (exploratory): local z reference 30/60/120 min; needs baselines_local{30,120} + compare-e5 with compare_local{30,120}.yaml
 uv run tcc-rca xai --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/xai.yaml   # E6 (also xai_sem_isencao.yaml); the user starts long runs
 uv run tcc-rca alt-models --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/alt_tabular.yaml   # ADR 0018 (also alt_tcn, *_sem_isencao after the main run); the user starts long runs
 # ADR 0019 whole-window controls: configs/experiment/{baselines,lstm}_janela_inteira.yaml (tasks.score_minutes: null)

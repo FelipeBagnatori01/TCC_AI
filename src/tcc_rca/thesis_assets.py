@@ -150,8 +150,8 @@ DETECTORS = [  # label, (file template, keys) ; LSTM/alt: summary mean over seed
         ("detection", "isolation_forest", "summary"),
         True,
     ),
-    ("z-score local", "baselines_{s}_baselines.json", ("detection", "zscore_local"), False),
-    ("z-score 3" + SIGMA, "baselines_{s}_baselines.json", ("detection", "zscore_3sigma"), False),
+    ("escore z local", "baselines_{s}_baselines.json", ("detection", "zscore_local"), False),
+    ("escore z 3" + SIGMA, "baselines_{s}_baselines.json", ("detection", "zscore_3sigma"), False),
     ("Referência só de horário", "baselines_{s}_baselines.json", ("detection", "prior_horario"),
      False),
 ]  # fmt: skip
@@ -194,8 +194,8 @@ LOCALIZERS = [
         "alt_models_{s}_alt_tabular.json",
         ("localization", "logistic/shap/sum"),
     ),
-    ("z-score global", "baselines_{s}_baselines.json", ("localization",)),
-    ("z-score local", "baselines_{s}_baselines.json", ("localization_local",)),
+    ("escore z global", "baselines_{s}_baselines.json", ("localization",)),
+    ("escore z local", "baselines_{s}_baselines.json", ("localization_local",)),
     ("Frequência no treino", "baselines_{s}_baselines.json", ("localization_prior",)),
 ]
 
@@ -442,9 +442,9 @@ NUMBERS: list[tuple[str, str, str, tuple[str | int, ...]]] = [
      "lstm_Telecom_lstm.json", ("detection", "lstm_forecast", "summary", "auc_pr", "mean")),
     ("auc_pr_previsora_bank", "AUC-PR agrupada da LSTM previsora, Bank (média das sementes)",
      "lstm_Bank_lstm.json", ("detection", "lstm_forecast", "summary", "auc_pr", "mean")),
-    ("auc_pr_zscore_local_telecom", "AUC-PR do z-score local, Telecom",
+    ("auc_pr_zscore_local_telecom", "AUC-PR do escore z local, Telecom",
      "baselines_Telecom_baselines.json", ("detection", "zscore_local", "auc_pr", "value")),
-    ("auc_pr_zscore_local_bank", "AUC-PR do z-score local, Bank",
+    ("auc_pr_zscore_local_bank", "AUC-PR do escore z local, Bank",
      "baselines_Bank_baselines.json", ("detection", "zscore_local", "auc_pr", "value")),
     ("hr1_shap_telecom", "HR@1 da LSTM previsora + SHAP, Telecom", "xai_Telecom_xai.json",
      ("localization", "lstm_forecast/shap/sum", "hr@1", "value")),

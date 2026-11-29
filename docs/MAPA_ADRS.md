@@ -45,6 +45,7 @@
 | 0022 | Avaliação integrada do agente (E8) | 3.7, 4 | vigente | A3 × A1 é a comparação principal; adendo: auditoria de fidelidade por LLM (ameaça nº 28) |
 | 0023 | Modelo mais barato com as mesmas ferramentas | 4, 5 | exploratório | Haiku e Sonnet; decidido depois de ver a E8 (ameaça nº 27) |
 | 0024 | Reprodução, pacote do cache e insumos da monografia | 3.8 | vigente | `make reproduce`, Release com o cache, `thesis-assets`, `repo-audit` |
+| 0025 | Sensibilidade da janela do escore z local (exploratório) | 3.3, 5 | vigente | 30 e 120 min não mudam as conclusões de detecção nem de localização; 60 min continua oficial |
 
 ## Por seção
 
@@ -52,7 +53,7 @@
 |---|---|
 | 3.1 Dados | 0002, 0003, 0004, 0005, 0006, 0009, 0011, 0012 |
 | 3.2 Tarefas e divisão temporal | 0007, 0008, 0009, 0013 |
-| 3.3 Baselines e protocolo | 0010, 0014, 0019 |
+| 3.3 Baselines e protocolo | 0010, 0014, 0019, 0025 |
 | 3.4 Modelos de detecção | 0015, 0018, 0019 |
 | 3.5 Explicabilidade | 0016, 0019, 0021 |
 | 3.6 Agente de LLM | 0016, 0017, 0020, 0021 |

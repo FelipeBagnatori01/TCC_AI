@@ -94,6 +94,12 @@ def _controls(system: str) -> list[Step]:
         Step("alt-models", (f"{EXP}/alt_tcn.yaml",), s),
         Step("alt-models", (f"{EXP}/alt_tabular_sem_isencao.yaml",), s),
         Step("alt-models", (f"{EXP}/alt_tcn_sem_isencao.yaml",), s),
+        # ADR 0025 (exploratory): local z-score reference window at 30 and 120 min
+        Step("baselines", (f"{EXP}/baselines_local30.yaml",), s),
+        Step("baselines", (f"{EXP}/baselines_local120.yaml",), s),
+        Step("compare-e5", (f"{EXP}/lstm.yaml", f"{EXP}/compare_local30.yaml"), s),
+        Step("compare-e5", (f"{EXP}/lstm.yaml", f"{EXP}/compare_local120.yaml"), s),
+        Step("local-sensitivity", system=s),
     ]
 
 

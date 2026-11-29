@@ -721,3 +721,11 @@ Execuções em 2026-11-20: 100% de respostas válidas, US$ 3,35 no total.
 - **Pacote do cache:** publicado na Release `cache-llm-2026-11-23` (92 MB). A restauração numa pasta vazia confere checksums e pacotes de evidência.
 - **Histórico do Git:** nenhuma chave de API, telemetria ou arquivo grande em 24 commits (`reports/auditoria_git.md`).
 - **Tabelas e figuras da monografia:** em `reports/monografia/`, no padrão ABNT, geradas só a partir de `reports/tables`. A origem de cada item está em `MANIFEST.csv` e a de cada número citado, em `numeros.csv` (`docs/RASTREABILIDADE.md`).
+
+## Sensibilidade da janela do escore z local (ADR 0025, exploratório)
+
+A referência do escore z local foi medida com 30 e 120 minutos, além dos 60 oficiais. Só o baseline foi reexecutado: a LSTM e as explicações da E6 não mudaram. Tabelas em `reports/tables/sensibilidade_local_<sistema>.md`.
+
+- **Detecção:** as conclusões se mantêm. No Telecom, a previsora supera o escore z local nas três janelas (+0,13 a +0,17 de AUC-PR). No Bank, empata com 60 e 120 min e supera com 30 min.
+- **Localização:** a XAI da previsora supera o escore z local nas três janelas e nos dois sistemas. A vantagem diminui com 120 min: no Bank, o HR@1 do escore z local vai de 0,11 para 0,28, e a diferença em relação ao SHAP cai de +0,38 para +0,21.
+- **Decisão:** 60 min continua o protocolo oficial (ADR 0025, decisão 6).

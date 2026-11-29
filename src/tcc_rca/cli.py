@@ -248,6 +248,14 @@ def cmd_compare_models(config: Config, _: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_local_sensitivity(config: Config, _: argparse.Namespace) -> int:
+    from tcc_rca.evaluation.sensitivity import run_local_sensitivity
+
+    for key, value in run_local_sensitivity(config, TABLES_DIR).items():
+        print(f"{key}: {value}")
+    return 0
+
+
 def cmd_rq1_curves(config: Config, _: argparse.Namespace) -> int:
     from tcc_rca.evaluation.curves import write_pr_roc_figure
 
@@ -365,6 +373,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     add("baselines", "run and evaluate every E4 baseline over the folds (tracked run)")
     add("lstm", "search, train and evaluate the LSTM forecaster and classifier (E5)")
     add("compare-e5", "paired LSTM-vs-baseline differences for an E5 run (bootstrap CIs)")
+    add("local-sensitivity", "ADR 0025: local z-score reference window 30/60/120 min (exploratory)")
     add("xai", "SHAP/LIME/IG explanations, XAI localization and evidence packages (E6)")
     add("pilot-evidence", "in-sample evidence packages for the E7 pilot queries (A3 check)")
     add("alt-models", "LightGBM/IF/logistic/TCN + SHAP/LIME vs. the LSTM (ADR 0018)")
@@ -419,6 +428,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "baselines": cmd_baselines,
         "lstm": cmd_lstm,
         "compare-e5": cmd_compare_e5,
+        "local-sensitivity": cmd_local_sensitivity,
         "xai": cmd_xai,
         "pilot-evidence": cmd_pilot_evidence,
         "alt-models": cmd_alt_models,

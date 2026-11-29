@@ -1,0 +1,233 @@
+{
+  "system": "Telecom",
+  "rows": [
+    {
+      "window_minutes": 30,
+      "baselines_run": "baselines_local30",
+      "auc_pr": {
+        "value": 0.3522,
+        "ci_low": 0.24,
+        "ci_high": 0.4909,
+        "n_valid_resamples": 2000
+      },
+      "auc_pr_fold_mean": {
+        "value": 0.4396,
+        "ci_low": 0.376,
+        "ci_high": 0.6308,
+        "n_valid_resamples": 2000
+      },
+      "false_alarms_per_hour": {
+        "value": 16.0156,
+        "ci_low": 11.2022,
+        "ci_high": 21.3333,
+        "n_valid_resamples": 2000
+      },
+      "hr@1": {
+        "value": 0.0444,
+        "ci_low": 0.0,
+        "ci_high": 0.1111,
+        "n_valid_resamples": 2000
+      },
+      "mrr": {
+        "value": 0.2379,
+        "ci_low": 0.1815,
+        "ci_high": 0.3034,
+        "n_valid_resamples": 2000
+      },
+      "lstm_forecast_minus_zscore_local_auc_pr": {
+        "diff_mean": 0.1641,
+        "ci_low_mean": 0.0473,
+        "ci_high_mean": 0.2728,
+        "seeds_superior": 5,
+        "seeds_empate": 0,
+        "seeds_inferior": 0
+      },
+      "xai_minus_zscore_local": {
+        "lstm_forecast/shap/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.3778,
+          "ci_low": 0.2222,
+          "ci_high": 0.5333,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/shap/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.3676,
+          "ci_low": 0.248,
+          "ci_high": 0.4813,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.4,
+          "ci_low": 0.2444,
+          "ci_high": 0.5556,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.3656,
+          "ci_low": 0.2405,
+          "ci_high": 0.4843,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        }
+      }
+    },
+    {
+      "window_minutes": 60,
+      "baselines_run": "baselines",
+      "auc_pr": {
+        "value": 0.3911,
+        "ci_low": 0.2661,
+        "ci_high": 0.5412,
+        "n_valid_resamples": 2000
+      },
+      "auc_pr_fold_mean": {
+        "value": 0.4882,
+        "ci_low": 0.4245,
+        "ci_high": 0.6886,
+        "n_valid_resamples": 2000
+      },
+      "false_alarms_per_hour": {
+        "value": 9.2969,
+        "ci_low": 6.5553,
+        "ci_high": 12.3544,
+        "n_valid_resamples": 2000
+      },
+      "hr@1": {
+        "value": 0.0889,
+        "ci_low": 0.0222,
+        "ci_high": 0.1778,
+        "n_valid_resamples": 2000
+      },
+      "mrr": {
+        "value": 0.327,
+        "ci_low": 0.2575,
+        "ci_high": 0.4058,
+        "n_valid_resamples": 2000
+      },
+      "lstm_forecast_minus_zscore_local_auc_pr": {
+        "diff_mean": 0.1252,
+        "ci_low_mean": 0.009,
+        "ci_high_mean": 0.2289,
+        "seeds_superior": 4,
+        "seeds_empate": 1,
+        "seeds_inferior": 0
+      },
+      "xai_minus_zscore_local": {
+        "lstm_forecast/shap/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.3333,
+          "ci_low": 0.1778,
+          "ci_high": 0.4889,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/shap/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2785,
+          "ci_low": 0.1564,
+          "ci_high": 0.3993,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.3556,
+          "ci_low": 0.2,
+          "ci_high": 0.5111,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2765,
+          "ci_low": 0.1533,
+          "ci_high": 0.401,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        }
+      }
+    },
+    {
+      "window_minutes": 120,
+      "baselines_run": "baselines_local120",
+      "auc_pr": {
+        "value": 0.3512,
+        "ci_low": 0.2325,
+        "ci_high": 0.5058,
+        "n_valid_resamples": 2000
+      },
+      "auc_pr_fold_mean": {
+        "value": 0.4775,
+        "ci_low": 0.4157,
+        "ci_high": 0.667,
+        "n_valid_resamples": 2000
+      },
+      "false_alarms_per_hour": {
+        "value": 10.3516,
+        "ci_low": 6.8213,
+        "ci_high": 14.4506,
+        "n_valid_resamples": 2000
+      },
+      "hr@1": {
+        "value": 0.1778,
+        "ci_low": 0.0667,
+        "ci_high": 0.2889,
+        "n_valid_resamples": 2000
+      },
+      "mrr": {
+        "value": 0.3806,
+        "ci_low": 0.2945,
+        "ci_high": 0.4682,
+        "n_valid_resamples": 2000
+      },
+      "lstm_forecast_minus_zscore_local_auc_pr": {
+        "diff_mean": 0.1651,
+        "ci_low_mean": 0.0419,
+        "ci_high_mean": 0.2761,
+        "seeds_superior": 5,
+        "seeds_empate": 0,
+        "seeds_inferior": 0
+      },
+      "xai_minus_zscore_local": {
+        "lstm_forecast/shap/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2444,
+          "ci_low": 0.0444,
+          "ci_high": 0.4444,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/shap/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2249,
+          "ci_low": 0.0916,
+          "ci_high": 0.3597,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/hr@1": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2667,
+          "ci_low": 0.0889,
+          "ci_high": 0.4444,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        },
+        "lstm_forecast/lime/mrr": {
+          "comparison": "xai - zscore_local",
+          "value": 0.2229,
+          "ci_low": 0.0873,
+          "ci_high": 0.3614,
+          "n_valid_resamples": 2000,
+          "verdict": "superior"
+        }
+      }
+    }
+  ]
+}

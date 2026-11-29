@@ -80,3 +80,18 @@ def test_comparison_names_default_and_override(config: Config) -> None:
     lstm = main.lstm.model_copy(update={"compare_baselines_name": "baselines_local30"})
     other = main.model_copy(update={"lstm": lstm})
     assert comparison_names(other) == ("baselines_local30", "lstm_sem_isencao__baselines_local30")
+
+
+def test_xai_vs_e4_pairing_needs_the_same_failures() -> None:
+    from tcc_rca.evaluation.sensitivity import paired_xai_vs_e4
+
+    keys = {"fold": [0, 0, 1], "onset_epoch": [10, 20, 30], "component": ["a", "b", "c"]}
+    xai = pl.DataFrame({**keys, "rank": [1, 2, 1]})
+    same = paired_xai_vs_e4(xai, xai, "hr@1", 200, 0)
+    assert same["value"] == 0.0
+    worse = pl.DataFrame({**keys, "rank": [3, 3, 3]})
+    assert paired_xai_vs_e4(xai, worse, "hr@1", 200, 0)["value"] == round(
+        2 / 3, 4
+    )  # estimates are rounded to 4 places
+    with pytest.raises(ValueError, match="same failures"):
+        paired_xai_vs_e4(xai, worse.head(2), "hr@1", 200, 0)

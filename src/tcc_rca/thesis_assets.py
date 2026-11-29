@@ -150,8 +150,8 @@ DETECTORS = [  # label, (file template, keys) ; LSTM/alt: summary mean over seed
         ("detection", "isolation_forest", "summary"),
         True,
     ),
-    ("escore z local", "baselines_{s}_baselines.json", ("detection", "zscore_local"), False),
-    ("escore z 3" + SIGMA, "baselines_{s}_baselines.json", ("detection", "zscore_3sigma"), False),
+    ("Escore z local", "baselines_{s}_baselines.json", ("detection", "zscore_local"), False),
+    ("Escore z 3" + SIGMA, "baselines_{s}_baselines.json", ("detection", "zscore_3sigma"), False),
     ("Referência só de horário", "baselines_{s}_baselines.json", ("detection", "prior_horario"),
      False),
 ]  # fmt: skip
@@ -194,8 +194,8 @@ LOCALIZERS = [
         "alt_models_{s}_alt_tabular.json",
         ("localization", "logistic/shap/sum"),
     ),
-    ("escore z global", "baselines_{s}_baselines.json", ("localization",)),
-    ("escore z local", "baselines_{s}_baselines.json", ("localization_local",)),
+    ("Escore z global", "baselines_{s}_baselines.json", ("localization",)),
+    ("Escore z local", "baselines_{s}_baselines.json", ("localization_local",)),
     ("Frequência no treino", "baselines_{s}_baselines.json", ("localization_prior",)),
 ]
 

@@ -1,0 +1,4 @@
+# ADR 0025: paired LSTM (run 'lstm', 60-min local normalization) vs. the E4 run 'baselines_local120'.
+#   uv run tcc-rca compare-e5 --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/lstm.yaml configs/experiment/compare_local120.yaml
+lstm:
+  compare_baselines_name: baselines_local120

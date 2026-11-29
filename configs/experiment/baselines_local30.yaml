@@ -1,0 +1,8 @@
+# ADR 0025 (exploratory): E4 with the local z-score reference window at 30 min instead of 60.
+# Only zscore_local and localization_local depend on it; every other method must equal 'baselines'.
+#   uv run tcc-rca baselines --config configs/base.yaml [configs/system/bank.yaml] configs/experiment/baselines_local30.yaml
+experiment:
+  name: baselines_local30
+tasks:
+  precursor:
+    local_window_minutes: 30

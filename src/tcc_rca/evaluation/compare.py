@@ -101,10 +101,22 @@ def _run_dir(tables_dir: Path, table: str) -> Path:
     return Path("experiments") / str(data["run_dir"])
 
 
+def comparison_names(config: Config) -> tuple[str, str]:
+    """(E4 run name, output table suffix) for the E5 run named by ``experiment.name``.
+
+    By default lstm<suffix> pairs with baselines<suffix>; ``lstm.compare_baselines_name`` names
+    another E4 run (ADR 0025), and the output then carries both names so it never overwrites the
+    main comparison."""
+    name, override = config.experiment.name, config.lstm.compare_baselines_name
+    if override is None:
+        return name.replace("lstm", "baselines", 1), name
+    return override, f"{name}__{override}"
+
+
 def run_e5_comparison(config: Config, tables_dir: Path) -> dict[str, Any]:
     """Paired LSTM-vs-E4 differences for the run named by ``experiment.name`` (lstm*)."""
     system, name = config.target_system, config.experiment.name
-    base_name = name.replace("lstm", "baselines", 1)
+    base_name, out_name = comparison_names(config)
     lstm_dir = _run_dir(tables_dir, f"lstm_{system}_{name}.json")
     base_dir = _run_dir(tables_dir, f"baselines_{system}_{base_name}.json")
     b, seed = config.baselines, config.experiment.seed
@@ -172,7 +184,7 @@ def run_e5_comparison(config: Config, tables_dir: Path) -> dict[str, Any]:
         (pl.col("verdict") == "empate").sum().alias("seeds_empate"),
         (pl.col("verdict") == "inferior").sum().alias("seeds_inferior"),
     )
-    out = tables_dir / f"lstm_vs_baselines_{system}_{name}"
+    out = tables_dir / f"lstm_vs_baselines_{system}_{out_name}"
     out.with_suffix(".json").write_text(
         json.dumps(
             {
@@ -189,7 +201,7 @@ def run_e5_comparison(config: Config, tables_dir: Path) -> dict[str, Any]:
         encoding="utf-8",
     )
     lines = [
-        f"# LSTM versus baselines da E4 — {system} (`{name}`), diferenças pareadas",
+        f"# LSTM versus baselines da E4 — {system} (`{out_name}`), diferenças pareadas",
         "",
         "Diferença = LSTM menos rival, nas mesmas janelas de teste (detecção) ou nas mesmas "
         f"falhas (localização); IC de 95% por bootstrap pareado ({b.bootstrap} reamostragens). "

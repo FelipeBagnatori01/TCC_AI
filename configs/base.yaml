@@ -93,6 +93,7 @@ lstm:                              # E5 (ADR 0015); CPU, deterministic
   global_clip: 10.0
   score_top_k: 10
   reuse_selection_from: null
+  compare_baselines_name: null     # ADR 0025: E4 run paired by compare-e5 (null = by name)
 
 explain:                           # E6 (ADR 0016); explains the E5 models, no training
   lstm_name: lstm                  # reports/tables/lstm_<system>_<lstm_name>.json -> run with the models

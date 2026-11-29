@@ -8,8 +8,10 @@ import numpy as np
 import polars as pl
 import pytest
 
+from tcc_rca.config import Config
 from tcc_rca.evaluation.bootstrap import Estimate
 from tcc_rca.evaluation.compare import (
+    comparison_names,
     paired_rank_difference,
     paired_window_difference,
     verdict,
@@ -66,3 +68,15 @@ def test_verdict() -> None:
     assert verdict(Estimate(0.1, 0.01, 0.2, 10)) == "superior"
     assert verdict(Estimate(-0.1, -0.2, -0.01, 10)) == "inferior"
     assert verdict(Estimate(0.1, -0.01, 0.2, 10)) == "empate"
+
+
+def test_comparison_names_default_and_override(config: Config) -> None:
+    """lstm<suffix> pairs with baselines<suffix>; an override (ADR 0025) names the E4 run and
+    keeps the main comparison table from being overwritten."""
+    main = config.model_copy(
+        update={"experiment": config.experiment.model_copy(update={"name": "lstm_sem_isencao"})}
+    )
+    assert comparison_names(main) == ("baselines_sem_isencao", "lstm_sem_isencao")
+    lstm = main.lstm.model_copy(update={"compare_baselines_name": "baselines_local30"})
+    other = main.model_copy(update={"lstm": lstm})
+    assert comparison_names(other) == ("baselines_local30", "lstm_sem_isencao__baselines_local30")

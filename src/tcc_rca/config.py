@@ -159,6 +159,9 @@ class LstmConfig(_Strict):
     # instead of searching again: path to reports/tables/lstm_<system>_<name>.json (``{system}``
     # is replaced by the target system).
     reuse_selection_from: Path | None = None
+    # compare-e5 pairs lstm<suffix> with baselines<suffix> by name; this names the E4 run instead
+    # (ADR 0025 sensitivity runs). The output table then carries both names.
+    compare_baselines_name: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]+$")
 
 
 class ExplainConfig(_Strict):

@@ -19,6 +19,9 @@ from tcc_rca.models.lstm.model import ClassifierLSTM, ForecastLSTM
 Float32Array = npt.NDArray[np.float32]
 FloatArray = npt.NDArray[np.float64]
 M = TypeVar("M", bound=nn.Module)
+# Called after each epoch's validation loss with (epoch, model in eval mode). Diagnostics only:
+# it must not train or draw random numbers (tested: histories are identical with and without it).
+EpochCallback = Callable[[int, nn.Module], None]
 
 
 @dataclass(frozen=True)
@@ -65,7 +68,10 @@ def _forecast_loss(model: ForecastLSTM, x: Float32Array, batch: int) -> float:
 
 
 def train_forecaster(
-    train_windows: Float32Array, val_windows: Float32Array, s: TrainSettings
+    train_windows: Float32Array,
+    val_windows: Float32Array,
+    s: TrainSettings,
+    on_epoch: EpochCallback | None = None,
 ) -> tuple[ForecastLSTM, History]:
     """Fit on NORMAL training windows only; early stopping on normal validation windows."""
     if train_windows.shape[0] == 0:
@@ -92,6 +98,9 @@ def train_forecaster(
         hist.train_loss.append(float(np.mean(losses)))
         val = _forecast_loss(model, val_windows, s.batch_size) if val_windows.size else np.nan
         hist.val_loss.append(float(val))
+        if on_epoch is not None:
+            model.eval()
+            on_epoch(epoch, model)
         monitored = val if np.isfinite(val) else hist.train_loss[-1]
         if monitored < best - 1e-6:
             best, best_state, hist.best_epoch, waited = (
@@ -116,6 +125,7 @@ def train_classifier(
     val_windows: Float32Array,
     val_labels: npt.NDArray[np.int64],
     s: TrainSettings,
+    on_epoch: EpochCallback | None = None,
 ) -> tuple[ClassifierLSTM, History]:
     """Supervised LSTM window classifier with class weighting (pos_weight = neg / pos)."""
     return fit_window_classifier(
@@ -125,6 +135,7 @@ def train_classifier(
         val_windows,
         val_labels,
         s,
+        on_epoch,
     )
 
 
@@ -135,6 +146,7 @@ def fit_window_classifier(
     val_windows: Float32Array,
     val_labels: npt.NDArray[np.int64],
     s: TrainSettings,
+    on_epoch: EpochCallback | None = None,
 ) -> tuple[M, History]:
     """Train any window -> logit module (LSTM, TCN) with the E5 classifier recipe: class
     weighting, Adam, early stopping on the validation loss. ``build`` is called right after
@@ -170,6 +182,8 @@ def fit_window_classifier(
                 )
             )
         hist.val_loss.append(val)
+        if on_epoch is not None:
+            on_epoch(epoch, model)
         if val < best - 1e-6:
             best, best_state, hist.best_epoch, waited = (
                 val,

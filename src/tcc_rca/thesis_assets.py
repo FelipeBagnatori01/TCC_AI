@@ -39,7 +39,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 
 MINUS = "\u2212"  # typographic minus in the tables (ABNT)
 SIGMA = "\u03c3"
@@ -351,6 +351,33 @@ def table_models(s: Source) -> TableAsset:
     )
 
 
+def _confusion(s: Source, sys_: str) -> dict[str, Any]:
+    rows = s.get(f"lstm_diagnostico_{sys_}_lstm.json", "test_confusion", "lstm_forecast")
+    first: dict[str, Any] = rows[0]
+    return first
+
+
+def table_confusion(s: Source) -> TableAsset:
+    c = {sys_: _confusion(s, sys_) for sys_ in SYSTEMS}
+    rows = [
+        ["Janela de falha", *[_span([c[x][k]]) for x in SYSTEMS for k in ("tp", "fn")]],
+        ["Janela normal", *[_span([c[x][k]]) for x in SYSTEMS for k in ("fp", "tn")]],
+    ]
+    parts = [
+        f"{x}: acurácia {num(c[x]['accuracy'])} (sempre normal: "
+        f"{num(c[x]['accuracy_always_normal'])}), precisão {num(c[x]['precision'])}, "
+        f"revocação {num(c[x]['recall'])}"
+        for x in SYSTEMS
+    ]
+    note = (
+        "Nota: janelas rotuladas do teste de todas as dobras, semente 0; alarme = escore acima "
+        "do limiar escolhido no dia de validação. " + "; ".join(parts) + "."
+    )
+    header = ["Classe real"] + [f"{x}: {k}" for x in SYSTEMS for k in ("alarme", "sem alarme")]
+    return TableAsset("matriz_confusao", "Matriz de confusão da LSTM previsora no teste",
+                      header, rows, note)  # fmt: skip
+
+
 # --------------------------------------------------------------------------- figures
 COMMA = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))  # decimal comma on the axes
 
@@ -434,6 +461,109 @@ def figure_models(s: Source) -> Figure:
     axes[1].legend(handles=handles, loc="lower right", ncol=2, fontsize=7, frameon=False)
     fig.tight_layout()
     return fig
+
+
+SOURCES = {"métricas": "metric", "rastreamentos": "trace", "registros de eventos (logs)": "log"}
+
+
+def _catalog_sources(s: Source, sys_: str) -> dict[str, int]:
+    name = f"feature_catalog_{sys_}.csv"
+    s.used.add(name)
+    with (s.dir / name).open(encoding="utf-8", newline="") as handle:
+        kinds = [row["source"] for row in csv.DictReader(handle)]
+    return {label: sum(k.startswith(p) for k in kinds) for label, p in SOURCES.items()}
+
+
+def _span(values: list[int]) -> str:
+    lo, hi = min(values), max(values)
+    return f"{lo:,}".replace(",", ".") + (f" a {hi:,}".replace(",", ".") if hi != lo else "")
+
+
+def table_series(s: Source) -> TableAsset:
+    cols: dict[str, list[str]] = {}
+    for sys_ in SYSTEMS:
+        d = s.table(f"lstm_diagnostico_{sys_}_lstm.json")
+        fc = [c for c in d["curves"] if c["model"] == "lstm_forecast"]
+        src = _catalog_sources(s, sys_)
+        cols[sys_] = [
+            str(d["series_days"]),
+            _span([d["series_rows"]]),
+            _span([d["catalog_features"]]),
+            *[_span([n]) for n in src.values()],
+            _span([c["n_features"] for c in fc]),
+            _span([c["train_normal_windows"] for c in fc]),
+            _span([c["train_labelled_windows"] for c in fc]),
+            _span([c["val_labelled_windows"] for c in fc]),
+        ]
+    labels = ["Dias na matriz de séries", "Minutos (linhas da matriz)", "Séries no catálogo",
+              *[f"Séries de {k}" for k in SOURCES], "Séries mantidas por dobra",
+              "Janelas normais de treino por dobra", "Janelas rotuladas de treino por dobra",
+              "Janelas rotuladas de validação por dobra"]  # fmt: skip
+    rows = [[lab, *[cols[x][i] for x in SYSTEMS]] for i, lab in enumerate(labels)]
+    note = (
+        "Nota: cada série é um par componente::KPI amostrado a cada minuto; as séries "
+        "mantidas são as que passam pela seleção ajustada no treino de cada dobra."
+    )
+    title = "Caracterização das séries temporais"
+    return TableAsset("series", title, ["Item", *SYSTEMS], rows, note)
+
+
+TRAIN_COLORS = {"treino": COLORS["Opus"], "validação": COLORS["Sonnet"]}
+MODEL_NAMES = {"lstm_forecast": "LSTM previsora", "lstm_classifier": "LSTM classificadora"}
+LOSS_NAMES = {
+    "lstm_forecast": "EQM relativo à 1.ª época",
+    "lstm_classifier": "entropia cruzada relativa à 1.ª época",
+}
+
+
+def _mean_by_epoch(series: list[list[float]]) -> tuple[list[int], list[float]]:
+    """Mean over the folds at each epoch; a fold stopped early keeps its last value, so the
+    mean does not jump when a fold leaves it."""
+    longest = max(len(x) for x in series)
+    epochs, means = [], []
+    for e in range(longest):
+        vals = [x[min(e, len(x) - 1)] for x in series]
+        epochs.append(e + 1)
+        means.append(sum(vals) / len(vals))
+    return epochs, means
+
+
+def figure_training(sys_: str) -> Callable[[Source], Figure]:
+    def draw(s: Source) -> Figure:
+        curves = s.get(f"lstm_diagnostico_{sys_}_lstm.json", "curves")
+        fig, axes = plt.subplots(2, 2, figsize=(10, 6.2))
+        for row, model in enumerate(MODEL_NAMES):
+            mine = [c for c in curves if c["model"] == model]
+            with_failures = [c for c in mine if c["val_positive_rate"] > 0]
+            panels = (
+                (axes[row][0], mine, "loss", LOSS_NAMES[model]),
+                (axes[row][1], with_failures, "accuracy", "acurácia"),
+            )
+            for ax, sel, metric, ylabel in panels:
+                for split, key in (("treino", "train"), ("validação", "val")):
+                    series = [[e[f"{key}_{metric}"] for e in c["epochs"]] for c in sel]
+                    if metric == "loss":  # scales differ across folds: relative to epoch 1
+                        series = [[v / x[0] for v in x] for x in series]
+                    for x in series:
+                        ax.plot(range(1, len(x) + 1), x, color=TRAIN_COLORS[split], lw=0.6,
+                                alpha=0.25)  # fmt: skip
+                    ep, mean = _mean_by_epoch(series)
+                    ax.plot(ep, mean, color=TRAIN_COLORS[split], lw=2, label=split)
+                if metric == "accuracy":
+                    ref = [[e["val_always_normal"] for e in c["epochs"]] for c in sel]
+                    ep, mean = _mean_by_epoch(ref)
+                    ax.plot(ep, mean, color=COLORS["ref"], lw=1, ls=":",
+                            label="validação: sempre normal")  # fmt: skip
+                ax.set_title(MODEL_NAMES[model], fontsize=9)
+                ax.set_xlabel("época", fontsize=8)
+                ax.set_ylabel(ylabel, fontsize=8)
+                _style(ax)
+                ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+            axes[row][1].legend(fontsize=7, frameon=False, loc="lower right")
+        fig.tight_layout()
+        return fig
+
+    return draw
 
 
 # --------------------------------------------------------------------------- numbers in the text
@@ -603,7 +733,8 @@ def build(tables_dir: Path, figures_dir: Path, out_dir: Path) -> dict[str, Any]:
     s = Source(tables_dir)
     tables = []
     for builder in (table_data, table_detection, table_localization, table_agent,
-                    table_agent_comparisons, table_fidelity_cost, table_models):  # fmt: skip
+                    table_agent_comparisons, table_fidelity_cost, table_models,
+                    table_confusion, table_series):  # fmt: skip
         t = builder(s)
         t.sources = s.take_used()
         tables.append(t)
@@ -622,6 +753,14 @@ def build(tables_dir: Path, figures_dir: Path, out_dir: Path) -> dict[str, Any]:
         FigureAsset("modelos_llm", "Custo por consulta e nota parcial por modelo de LLM",
                     figure_models,
                     note="Nota: cor = modelo; marcador = variante; escala logarítmica no custo."),
+        *[FigureAsset(f"treino_lstm_{x.lower()}",
+                      f"Evolução do treinamento das LSTMs por época, {x}", figure_training(x),
+                      note="Nota: linhas finas = uma dobra (semente 0); linha grossa = média das "
+                      "dobras, em que uma dobra encerrada pela parada antecipada mantém o seu "
+                      "último valor. A perda é dividida pela da 1.ª época de cada dobra; a "
+                      "acurácia usa o limiar do protocolo e só as dobras cuja validação tem "
+                      "falhas.")
+          for x in SYSTEMS],
     ]  # fmt: skip
     if out_dir.exists():
         shutil.rmtree(out_dir)

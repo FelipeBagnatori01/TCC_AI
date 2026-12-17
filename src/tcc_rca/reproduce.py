@@ -69,6 +69,7 @@ def _principal(system: str) -> list[Step]:
         Step("baselines", (f"{EXP}/baselines.yaml",), s),
         Step("lstm", (f"{EXP}/lstm.yaml",), s),
         Step("compare-e5", (f"{EXP}/lstm.yaml",), s),
+        Step("lstm-diagnostics", (f"{EXP}/lstm.yaml",), s),
         Step("xai", (f"{EXP}/xai.yaml",), s),
         Step("evidence-select", (f"{EXP}/evidence_select.yaml",), s),
     ]

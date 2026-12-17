@@ -46,6 +46,7 @@
 | 0023 | Modelo mais barato com as mesmas ferramentas | 4, 5 | exploratório | Haiku e Sonnet; decidido depois de ver a E8 (ameaça nº 27) |
 | 0024 | Reprodução, pacote do cache e insumos da monografia | 3.8 | vigente | `make reproduce`, Release com o cache, `thesis-assets`, `repo-audit` |
 | 0025 | Sensibilidade da janela do escore z local (exploratório) | 3.3, 5 | vigente | 30 e 120 min não mudam as conclusões de detecção nem de localização; 60 min continua oficial |
+| 0026 | Diagnóstico do treinamento das LSTMs (acurácia por época, matriz de confusão) | 3.4, 4 | vigente | `lstm-diagnostics`: retreino da semente 0 igual à E5; descreve, não seleciona |
 
 ## Por seção
 
@@ -54,10 +55,10 @@
 | 3.1 Dados | 0002, 0003, 0004, 0005, 0006, 0009, 0011, 0012 |
 | 3.2 Tarefas e divisão temporal | 0007, 0008, 0009, 0013 |
 | 3.3 Baselines e protocolo | 0010, 0014, 0019, 0025 |
-| 3.4 Modelos de detecção | 0015, 0018, 0019 |
+| 3.4 Modelos de detecção | 0015, 0018, 0019, 0026 |
 | 3.5 Explicabilidade | 0016, 0019, 0021 |
 | 3.6 Agente de LLM | 0016, 0017, 0020, 0021 |
 | 3.7 Avaliação integrada | 0010, 0022 |
 | 3.8 Reprodutibilidade | 0001, 0003, 0024 |
-| 4 Resultados (complementos) | 0018, 0020, 0022, 0023 |
+| 4 Resultados (complementos) | 0018, 0020, 0022, 0023, 0026 |
 | 5 Discussão e ameaças | 0005, 0019, 0023 e `docs/AMEACAS_VALIDADE.md` |

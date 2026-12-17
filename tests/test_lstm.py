@@ -83,6 +83,36 @@ def test_training_is_reproducible_with_the_same_seed() -> None:
     )
 
 
+def test_epoch_callback_does_not_change_training() -> None:
+    """The diagnostics callback (accuracy per epoch) must reproduce the E5 histories exactly."""
+    train, val = _sine_windows(128, 0), _sine_windows(32, 1)
+    _, plain = train_forecaster(train, val, _settings(seed=3, epochs=4))
+    seen: list[int] = []
+
+    def score_each_epoch(epoch: int, model: torch.nn.Module) -> None:
+        assert not model.training
+        ForecastScorer.fit(model, train, 2, None).score_windows(val)  # type: ignore[arg-type]
+        seen.append(epoch)
+
+    _, watched = train_forecaster(train, val, _settings(seed=3, epochs=4), score_each_epoch)
+    assert watched.train_loss == plain.train_loss
+    assert watched.val_loss == plain.val_loss
+    assert seen == list(range(len(plain.train_loss)))
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(120, W, F)).astype(np.float32)
+    y = (rng.uniform(size=120) < 0.3).astype(np.int64)
+    _, c_plain = train_classifier(x, y, x[:40], y[:40], _settings(seed=1, epochs=4))
+
+    def score_classifier(_epoch: int, model: torch.nn.Module) -> None:
+        classifier_scores(model, x[:40])
+
+    _, c_watched = train_classifier(
+        x, y, x[:40], y[:40], _settings(seed=1, epochs=4), score_classifier
+    )
+    assert c_watched.train_loss == c_plain.train_loss
+    assert c_watched.val_loss == c_plain.val_loss
+
+
 def test_forecaster_scores_an_anomalous_window_higher(trained) -> None:  # type: ignore[no-untyped-def]
     scorer, _ = trained
     normal = _sine_windows(50, 9)

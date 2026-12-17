@@ -1,0 +1,11 @@
+﻿Item;Telecom;Bank
+Dias na matriz de séries;15;10
+Minutos (linhas da matriz);5.401;14.400
+Séries no catálogo;2.138;1.942
+Séries de métricas;2.073;1.793
+Séries de rastreamentos;65;48
+Séries de registros de eventos (logs);0;101
+Séries mantidas por dobra;1.440 a 1.611;1.268 a 1.338
+Janelas normais de treino por dobra;105 a 1.681;711 a 6.573
+Janelas rotuladas de treino por dobra;135 a 1.915;807 a 7.209
+Janelas rotuladas de validação por dobra;118 a 341;640 a 1.401

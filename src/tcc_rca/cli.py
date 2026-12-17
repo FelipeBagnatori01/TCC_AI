@@ -17,6 +17,7 @@ from tcc_rca.env import load_dotenv
 from tcc_rca.evaluation.baselines import run_baselines
 from tcc_rca.evaluation.compare import run_e5_comparison
 from tcc_rca.evaluation.lstm import run_lstm
+from tcc_rca.evaluation.lstm_diagnostics import run_lstm_diagnostics
 from tcc_rca.evaluation.xai import build_pilot_evidence, run_xai
 from tcc_rca.ingestion.cases import Case, Failure, build_cases, read_failures, read_queries
 from tcc_rca.ingestion.eda import plot_failure
@@ -179,6 +180,14 @@ def cmd_lstm(config: Config, _: argparse.Namespace) -> int:
     start = time.perf_counter()
     summary = run_lstm(config, TABLES_DIR)
     for key, value in summary.items():
+        print(f"{key}: {value}")
+    print(f"elapsed_s={time.perf_counter() - start:.1f} peak_rss_mb={_peak_rss_mb():.0f}")
+    return 0
+
+
+def cmd_lstm_diagnostics(config: Config, _: argparse.Namespace) -> int:
+    start = time.perf_counter()
+    for key, value in run_lstm_diagnostics(config, TABLES_DIR).items():
         print(f"{key}: {value}")
     print(f"elapsed_s={time.perf_counter() - start:.1f} peak_rss_mb={_peak_rss_mb():.0f}")
     return 0
@@ -372,6 +381,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     add("tasks", "windows, labels, rolling-origin folds and precursor check (E3)")
     add("baselines", "run and evaluate every E4 baseline over the folds (tracked run)")
     add("lstm", "search, train and evaluate the LSTM forecaster and classifier (E5)")
+    add("lstm-diagnostics", "accuracy per epoch and test confusion matrix of an E5 run")
     add("compare-e5", "paired LSTM-vs-baseline differences for an E5 run (bootstrap CIs)")
     add("local-sensitivity", "ADR 0025: local z-score reference window 30/60/120 min (exploratory)")
     add("xai", "SHAP/LIME/IG explanations, XAI localization and evidence packages (E6)")
@@ -427,6 +437,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "tasks": cmd_tasks,
         "baselines": cmd_baselines,
         "lstm": cmd_lstm,
+        "lstm-diagnostics": cmd_lstm_diagnostics,
         "compare-e5": cmd_compare_e5,
         "local-sensitivity": cmd_local_sensitivity,
         "xai": cmd_xai,

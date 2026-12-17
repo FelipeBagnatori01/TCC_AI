@@ -32,8 +32,8 @@ def test_principal_runs_the_thesis_chain_in_order() -> None:
     for system in SYSTEMS:
         mine = [s.command for s in steps if s.system == system]
         assert mine == [
-            "convert", "series", "tasks", "baselines", "lstm", "compare-e5", "xai",
-            "evidence-select",
+            "convert", "series", "tasks", "baselines", "lstm", "compare-e5",
+            "lstm-diagnostics", "xai", "evidence-select",
         ]  # fmt: skip
     completo = [s.command for s in plan("completo")]
     assert completo.count("alt-models") == 8  # 4 configurations x 2 systems

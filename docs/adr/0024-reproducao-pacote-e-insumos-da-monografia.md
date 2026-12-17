@@ -94,3 +94,14 @@ Até a E8, o pipeline exigia cerca de 20 comandos manuais. O cache do LLM (47 MB
     - a verificação considera a última execução de cada nível;
     - os tempos de relógio (`seconds`, `train_seconds`, `inference_ms_per_window` e agregados) são ignorados, porque eram as únicas diferenças.
 - **Pendente com o autor:** a reprodução em outra máquina (critério com `--atol 0.01`), se houver uma disponível.
+
+## Adendo (2026-12-17): publicação dos pesos das LSTMs
+
+- **Decisão do autor:** publicar os pesos das LSTMs do E5, que antes ficavam só na máquina do autor, como anexos da Release `modelos-lstm-2026-12-17`.
+- **Conteúdo:** um arquivo por sistema, com a execução principal e o controle sem isenção que `reports/tables/lstm_<sistema>_*.json` registram (`20261117T022802-lstm`, `20261117T024942-lstm_sem_isencao`, `20261117T041757-lstm`, `20261117T050609-lstm_sem_isencao`). Cada um traz os diretórios completos de `experiments/` (inclusive o `run.log`), com um manifesto SHA-256 por arquivo (`experiments/pesos_lstm_<sistema>.sha256`) e um LEIA-ME.
+  - Telecom: 669 MB, SHA-256 `7eef2f49689ded71b569b03d0018a3b24ad084ef25ea44a86f62509ed95304bf`.
+  - Bank: 453 MB, SHA-256 `af7aab67bea1000cfde81b0f5289b0bd0eab452ff094ce91c1c931fdc0dd0b8a`.
+- **Verificação:** os dois arquivos, extraídos juntos num diretório vazio, conferem com os manifestos e são idênticos aos diretórios locais. Não há caminhos absolutos, chaves nem telemetria bruta: só pesos, configurações, proveniência, métricas e escores de janelas.
+- **Licença:** CC BY-NC 4.0, porque os pesos foram treinados com a telemetria do OpenRCA, como o pacote do cache.
+- **Uso:** os comandos que carregam os pesos pelo `run_dir` das tabelas (`xai`, `pilot-evidence`, `evidence-select`) passam a rodar sem o `lstm`. O nível `principal` continua retreinando: os pesos publicados não entram no `reproduce` e não mudam o critério de aprovação.
+- **Fora do escopo:** os modelos alternativos (ADR 0018) não salvaram pesos.

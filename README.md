@@ -93,6 +93,21 @@ A telemetria do OpenRCA é licenciada sob **CC BY-NC 4.0** (uso não comercial, 
 
 Para ver os comandos de cada nível sem executar: `uv run tcc-rca reproduce --level principal --dry-run`.
 
+**Pesos das LSTMs (opcional):** a Release [`modelos-lstm-2026-12-17`](https://github.com/FelipeBagnatori01/TCC_AI/releases/tag/modelos-lstm-2026-12-17) traz os pesos da previsora e da classificadora do E5 (todas as dobras e as 5 sementes), um arquivo por sistema, da execução principal e do controle sem isenção, sob CC BY-NC 4.0.
+
+| Arquivo | SHA-256 |
+|---|---|
+| `tcc_rca_pesos_lstm_Telecom.tar.gz` (669 MB) | `7eef2f49689ded71b569b03d0018a3b24ad084ef25ea44a86f62509ed95304bf` |
+| `tcc_rca_pesos_lstm_Bank.tar.gz` (453 MB) | `af7aab67bea1000cfde81b0f5289b0bd0eab452ff094ce91c1c931fdc0dd0b8a` |
+
+- **Uso:** extraia na raiz do repositório e confira o manifesto:
+  ```bash
+  tar -xzf tcc_rca_pesos_lstm_Telecom.tar.gz && tar -xzf tcc_rca_pesos_lstm_Bank.tar.gz
+  shasum -a 256 -c experiments/pesos_lstm_Telecom.sha256 experiments/pesos_lstm_Bank.sha256
+  ```
+- **Onde servem:** os diretórios têm os nomes dos `run_dir` registrados em `reports/tables/lstm_*.json`. Por isso `xai` (explicações e pacotes de evidência do agente), `pilot-evidence` e `evidence-select` usam esses pesos sem rodar o `lstm`; as séries e tarefas (`series`, `tasks`) continuam necessárias.
+- **Não substituem o `make reproduce`:** ele retreina e confere as tabelas. O treino é determinístico, então na mesma plataforma recria pesos que levam às mesmas tabelas.
+
 ## Onde está cada coisa
 
 | Caminho | Conteúdo |
